@@ -1,25 +1,84 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { ApiStatus } from '#/components/ApiStatus'
-import { getApiHello } from '#/lib/api'
+import { noop, useQuery } from '@tanstack/react-query'
+import {
+  createFileRoute,
+  Link,
+  redirect,
+  useNavigate,
+} from '@tanstack/react-router'
+import { LoginForm } from '#/components/LoginForm'
+import {
+  currentUserQuery,
+  setupStatusQuery,
+  useLogin,
+} from '#/lib/queries/auth'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 
 export const Route = createFileRoute('/')({
-  loader: () => getApiHello(),
-  component: Home,
+  beforeLoad: async ({ context }) => {
+    if (
+      await context.queryClient.query({
+        ...currentUserQuery,
+        staleTime: 'static',
+      })
+    ) {
+      throw redirect({ to: '/dashboard' })
+    }
+  },
+  // Prefetch rather than ensure: a failing setup check shouldn't hide the login form.
+  loader: ({ context }) =>
+    context.queryClient.query(setupStatusQuery).catch(noop),
+  component: Login,
 })
 
-function Home() {
-  const data = Route.useLoaderData()
+function Login() {
+  const setupStatus = useQuery(setupStatusQuery)
+  const loginMutation = useLogin()
+  const navigate = useNavigate()
 
   return (
-    <div className="p-8">
-      <h1 className="text-4xl font-bold">shhryber</h1>
-      <p className="mt-4 text-lg">
-        Edit <code>src/routes/index.tsx</code> to get started.
-      </p>
-      <section className="mt-8">
-        <h2 className="text-xl font-semibold">API status</h2>
-        <ApiStatus data={data} />
-      </section>
-    </div>
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-6">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>Sign in to shhryber</CardTitle>
+          <CardDescription>Enter your username and password.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <LoginForm
+            onSubmit={loginMutation.mutateAsync}
+            onSuccess={() => navigate({ to: '/dashboard' })}
+          />
+        </CardContent>
+      </Card>
+
+      {setupStatus.data?.required && (
+        <Card className="w-full max-w-sm" size="sm">
+          <CardHeader>
+            <CardTitle>First time here?</CardTitle>
+            <CardDescription>
+              No accounts exist yet. Create the first one with the setup token
+              from the API logs.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" className="w-full">
+              <Link to="/setup">Run first-time setup</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+      {setupStatus.isError && (
+        <Alert variant="destructive" className="max-w-sm">
+          <AlertDescription>{setupStatus.error.message}</AlertDescription>
+        </Alert>
+      )}
+    </main>
   )
 }

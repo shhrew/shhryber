@@ -3,21 +3,34 @@ package server
 import (
 	"context"
 	"log/slog"
-	"net/http"
 	"os"
-	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
+
+	"github.com/shhrew/shhryber/api/internal/controllers"
+	"github.com/shhrew/shhryber/api/internal/database/db"
 )
 
 type Server struct {
-	db *pgxpool.Pool
+	auth        *controllers.AuthController
+	controllers []controllers.Controller
 }
 
-func New(db *pgxpool.Pool) *Server {
-	return &Server{db: db}
+func New(pool *pgxpool.Pool) *Server {
+	auth := controllers.NewAuthController(db.New(pool))
+	return &Server{
+		auth: auth,
+		controllers: []controllers.Controller{
+			controllers.NewHealthController(pool),
+			auth,
+		},
+	}
+}
+
+func (s *Server) InitSetup(ctx context.Context) error {
+	return s.auth.InitSetup(ctx)
 }
 
 func (s *Server) Routes() *echo.Echo {
@@ -33,38 +46,12 @@ func (s *Server) Routes() *echo.Echo {
 	e.Use(middleware.Recover())
 	e.Use(middleware.CORS(corsOrigin))
 
-	api := e.Group("/api")
-	api.GET("/health", s.handleHealth)
-	api.GET("/hello", s.handleHello)
+	r := controllers.Router{
+		Group:  e.Group("/api", s.auth.RequireAuth),
+		Public: e.Group("/api"),
+	}
+	for _, c := range s.controllers {
+		c.Register(r)
+	}
 	return e
-}
-
-func (s *Server) handleHealth(c *echo.Context) error {
-	ctx, cancel := context.WithTimeout(c.Request().Context(), 2*time.Second)
-	defer cancel()
-
-	dbStatus := "ok"
-	status := http.StatusOK
-	if err := s.db.Ping(ctx); err != nil {
-		dbStatus = "unreachable"
-		status = http.StatusServiceUnavailable
-	}
-
-	return c.JSON(status, map[string]string{
-		"status":   http.StatusText(status),
-		"database": dbStatus,
-	})
-}
-
-func (s *Server) handleHello(c *echo.Context) error {
-	var version string
-	if err := s.db.QueryRow(c.Request().Context(), "select version()").Scan(&version); err != nil {
-		slog.Error("query version", "err", err)
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "database error"})
-	}
-
-	return c.JSON(http.StatusOK, map[string]string{
-		"message":  "Hello from the Go API",
-		"postgres": version,
-	})
 }

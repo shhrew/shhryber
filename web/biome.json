@@ -12,7 +12,6 @@
       "**/.vscode/**/*",
       "**/index.html",
       "**/vite.config.ts",
-      "**/vitest.config.ts",
       "!**/src/routeTree.gen.ts",
       "!**/src/styles.css"
     ]
@@ -40,5 +39,13 @@
       "quoteStyle": "single",
       "semicolons": "asNeeded"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["**/src/components/ui/**"],
+      "linter": {
+        "enabled": false
+      }
+    }
+  ]
 }

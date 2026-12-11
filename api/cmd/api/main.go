@@ -46,6 +46,15 @@ func run() error {
 	}
 	defer pool.Close()
 
+	if err := database.Migrate(ctx, pool); err != nil {
+		return err
+	}
+
+	srv := server.New(pool)
+	if err := srv.InitSetup(ctx); err != nil {
+		return err
+	}
+
 	sc := echo.StartConfig{
 		Address:    ":" + port,
 		HideBanner: true,
@@ -54,5 +63,5 @@ func run() error {
 			return nil
 		},
 	}
-	return sc.Start(ctx, server.New(pool).Routes())
+	return sc.Start(ctx, srv.Routes())
 }
