@@ -1,5 +1,6 @@
 import { noop, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { AuthShell } from '#/components/AuthShell'
 import { SetupForm } from '#/components/SetupForm'
 import { setupStatusQuery, useSetupAccount } from '#/lib/queries/auth'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -25,10 +26,10 @@ function Setup() {
   const required = status.data?.required || setupMutation.isSuccess
 
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
-      <Card className="w-full max-w-sm">
+    <AuthShell>
+      <Card>
         <CardHeader>
-          <CardTitle>Create the first account</CardTitle>
+          <CardTitle className="text-lg">Create the first account</CardTitle>
           <CardDescription>
             {status.isSuccess && !required
               ? 'Setup is already complete.'
@@ -51,6 +52,6 @@ function Setup() {
           )}
         </CardContent>
       </Card>
-    </main>
+    </AuthShell>
   )
 }

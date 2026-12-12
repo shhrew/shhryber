@@ -5,6 +5,8 @@ import {
   redirect,
   useNavigate,
 } from '@tanstack/react-router'
+import { ArrowRight } from 'lucide-react'
+import { AuthShell } from '#/components/AuthShell'
 import { LoginForm } from '#/components/LoginForm'
 import {
   currentUserQuery,
@@ -44,11 +46,11 @@ function Login() {
   const navigate = useNavigate()
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-6">
-      <Card className="w-full max-w-sm">
+    <AuthShell>
+      <Card>
         <CardHeader>
-          <CardTitle>Sign in to shhryber</CardTitle>
-          <CardDescription>Enter your username and password.</CardDescription>
+          <CardTitle className="text-lg">Welcome back</CardTitle>
+          <CardDescription>Sign in to continue.</CardDescription>
         </CardHeader>
         <CardContent>
           <LoginForm
@@ -59,26 +61,26 @@ function Login() {
       </Card>
 
       {setupStatus.data?.required && (
-        <Card className="w-full max-w-sm" size="sm">
-          <CardHeader>
-            <CardTitle>First time here?</CardTitle>
-            <CardDescription>
-              No accounts exist yet. Create the first one with the setup token
-              from the API logs.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline" className="w-full">
-              <Link to="/setup">Run first-time setup</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-dashed p-4">
+          <div>
+            <p className="font-medium text-sm">First time here?</p>
+            <p className="text-muted-foreground text-sm">
+              No accounts exist yet.
+            </p>
+          </div>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/setup">
+              Run setup
+              <ArrowRight />
+            </Link>
+          </Button>
+        </div>
       )}
       {setupStatus.isError && (
-        <Alert variant="destructive" className="max-w-sm">
+        <Alert variant="destructive">
           <AlertDescription>{setupStatus.error.message}</AlertDescription>
         </Alert>
       )}
-    </main>
+    </AuthShell>
   )
 }

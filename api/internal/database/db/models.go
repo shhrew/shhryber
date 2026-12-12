@@ -8,6 +8,19 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Platform struct {
+	ID        int64
+	Name      string
+	CreatedAt pgtype.Timestamptz
+}
+
+type Program struct {
+	ID         int64
+	PlatformID int64
+	Name       string
+	CreatedAt  pgtype.Timestamptz
+}
+
 type Session struct {
 	TokenHash []byte
 	UserID    int64

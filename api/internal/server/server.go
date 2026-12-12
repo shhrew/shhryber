@@ -19,12 +19,14 @@ type Server struct {
 }
 
 func New(pool *pgxpool.Pool) *Server {
-	auth := controllers.NewAuthController(db.New(pool))
+	queries := db.New(pool)
+	auth := controllers.NewAuthController(queries)
 	return &Server{
 		auth: auth,
 		controllers: []controllers.Controller{
 			controllers.NewHealthController(pool),
 			auth,
+			controllers.NewPlatformsController(queries),
 		},
 	}
 }

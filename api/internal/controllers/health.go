@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"context"
-	"log/slog"
 	"net/http"
 	"time"
 
@@ -20,7 +19,6 @@ func NewHealthController(db *pgxpool.Pool) *HealthController {
 
 func (h *HealthController) Register(r Router) {
 	r.Public.GET("/health", h.handleHealth)
-	r.GET("/hello", h.handleHello)
 }
 
 func (h *HealthController) handleHealth(c *echo.Context) error {
@@ -37,18 +35,5 @@ func (h *HealthController) handleHealth(c *echo.Context) error {
 	return c.JSON(status, map[string]string{
 		"status":   http.StatusText(status),
 		"database": dbStatus,
-	})
-}
-
-func (h *HealthController) handleHello(c *echo.Context) error {
-	var version string
-	if err := h.db.QueryRow(c.Request().Context(), "select version()").Scan(&version); err != nil {
-		slog.Error("query version", "err", err)
-		return jsonError(c, http.StatusInternalServerError, "database error")
-	}
-
-	return c.JSON(http.StatusOK, map[string]string{
-		"message":  "Hello from the Go API",
-		"postgres": version,
 	})
 }
