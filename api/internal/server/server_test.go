@@ -2,11 +2,14 @@ package server
 
 import (
 	"context"
+	"encoding/base64"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/shhrew/shhryber/api/internal/secretbox"
 )
 
 func TestRoutesRequireAuthUnlessPublic(t *testing.T) {
@@ -16,7 +19,11 @@ func TestRoutesRequireAuthUnlessPublic(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer pool.Close()
-	h := New(pool).Routes()
+	box, err := secretbox.FromBase64(base64.StdEncoding.EncodeToString(make([]byte, 32)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := New(pool, box).Routes()
 
 	cases := []struct {
 		method, path string
@@ -28,6 +35,9 @@ func TestRoutesRequireAuthUnlessPublic(t *testing.T) {
 		{"POST", "/api/auth/login", true},
 		{"GET", "/api/platforms", false},
 		{"POST", "/api/platforms/1/programs", false},
+		{"GET", "/api/llm/providers", false},
+		{"POST", "/api/llm/providers/1/refresh", false},
+		{"PUT", "/api/llm/models/1/default", false},
 		{"GET", "/api/auth/me", false},
 		{"POST", "/api/auth/logout", false},
 		{"GET", "/api/does-not-exist", false},

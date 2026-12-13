@@ -13,6 +13,7 @@ import (
 	"github.com/labstack/echo/v5"
 
 	"github.com/shhrew/shhryber/api/internal/database"
+	"github.com/shhrew/shhryber/api/internal/secretbox"
 	"github.com/shhrew/shhryber/api/internal/server"
 )
 
@@ -35,6 +36,11 @@ func run() error {
 		return errors.New("DATABASE_URL is required")
 	}
 
+	box, err := secretbox.FromBase64(os.Getenv("ENCRYPTION_KEY"))
+	if err != nil {
+		return err
+	}
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
@@ -50,7 +56,7 @@ func run() error {
 		return err
 	}
 
-	srv := server.New(pool)
+	srv := server.New(pool, box)
 	if err := srv.InitSetup(ctx); err != nil {
 		return err
 	}

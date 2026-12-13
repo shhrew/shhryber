@@ -118,11 +118,20 @@ func bindName(c *echo.Context) (string, error) {
 	if err := c.Bind(&req); err != nil {
 		return "", errors.New("invalid request body")
 	}
-	name := strings.TrimSpace(req.Name)
+	return cleanName(req.Name)
+}
+
+func cleanName(name string) (string, error) {
+	name = strings.TrimSpace(name)
 	if n := utf8.RuneCountInString(name); n < 1 || n > 100 {
 		return "", errInvalidName
 	}
 	return name, nil
+}
+
+func isUniqueViolation(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == "23505"
 }
 
 func createError(c *echo.Context, entity string, err error) error {

@@ -11,6 +11,7 @@ import (
 
 	"github.com/shhrew/shhryber/api/internal/controllers"
 	"github.com/shhrew/shhryber/api/internal/database/db"
+	"github.com/shhrew/shhryber/api/internal/secretbox"
 )
 
 type Server struct {
@@ -18,7 +19,7 @@ type Server struct {
 	controllers []controllers.Controller
 }
 
-func New(pool *pgxpool.Pool) *Server {
+func New(pool *pgxpool.Pool, box *secretbox.Box) *Server {
 	queries := db.New(pool)
 	auth := controllers.NewAuthController(queries)
 	return &Server{
@@ -27,6 +28,7 @@ func New(pool *pgxpool.Pool) *Server {
 			controllers.NewHealthController(pool),
 			auth,
 			controllers.NewPlatformsController(queries),
+			controllers.NewLLMController(pool, queries, box),
 		},
 	}
 }

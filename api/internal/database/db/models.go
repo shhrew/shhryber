@@ -8,6 +8,32 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type LlmModel struct {
+	ID                 int64
+	ProviderID         int64
+	Model              string
+	DisplayName        pgtype.Text
+	Available          bool
+	IsDefault          bool
+	SupportedEfforts   []string
+	ReportedMaxContext pgtype.Int4
+	ReportedMaxOutput  pgtype.Int4
+	Effort             pgtype.Text
+	MaxContext         pgtype.Int4
+	MaxOutputTokens    pgtype.Int4
+	Temperature        pgtype.Float8
+	CreatedAt          pgtype.Timestamptz
+}
+
+type LlmProvider struct {
+	ID        int64
+	Name      string
+	Kind      string
+	BaseUrl   string
+	ApiKey    []byte
+	CreatedAt pgtype.Timestamptz
+}
+
 type Platform struct {
 	ID        int64
 	Name      string

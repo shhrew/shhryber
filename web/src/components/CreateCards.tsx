@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { type LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { NameForm } from '#/components/NameForm'
 import { useCreatePlatform, useCreateProgram } from '#/lib/queries/platforms'
 import { Card, CardContent } from '@/components/ui/card'
@@ -71,11 +71,7 @@ export function CreatePlatformCard({
   const navigate = useNavigate()
 
   return (
-    <CreateCard
-      step={step}
-      title={title}
-      description={description}
-    >
+    <CreateCard step={step} title={title} description={description}>
       <NameForm
         label="Platform name"
         placeholder="Enter a name (e.g HackerOne)"
@@ -107,11 +103,7 @@ export function CreateProgramCard({
   const navigate = useNavigate()
 
   return (
-    <CreateCard
-      step={step}
-      title={title}
-      description={description}
-    >
+    <CreateCard step={step} title={title} description={description}>
       <NameForm
         label="Program name"
         placeholder="Enter a name"
