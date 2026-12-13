@@ -22,14 +22,24 @@ import {
 
 const programNav = [
   {
-    to: '/platforms/$platformId/programs/$programId/tasks',
-    label: 'Tasks',
-    icon: ListTodo,
+    label: undefined,
+    items: [
+      {
+        to: '/platforms/$platformId/programs/$programId/tasks',
+        label: 'Tasks',
+        icon: ListTodo,
+      },
+    ],
   },
   {
-    to: '/platforms/$platformId/programs/$programId/scope',
-    label: 'Scope',
-    icon: Crosshair,
+    label: 'Configuration',
+    items: [
+      {
+        to: '/platforms/$platformId/programs/$programId/scope',
+        label: 'Scope',
+        icon: Crosshair,
+      },
+    ],
   },
 ] as const
 
@@ -95,30 +105,38 @@ export function AppSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        {platform && program && (
-          <SidebarGroup>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {programNav.map(({ to, label, icon: Icon }) => (
-                  <SidebarMenuItem key={to}>
-                    <SidebarMenuButton asChild isActive={!!matchRoute({ to })}>
-                      <Link
-                        to={to}
-                        params={{
-                          platformId: String(platform.id),
-                          programId: String(program.id),
-                        }}
+        {platform &&
+          program &&
+          programNav.map((group) => (
+            <SidebarGroup key={group.label ?? 'main'}>
+              {group.label && (
+                <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+              )}
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {group.items.map(({ to, label, icon: Icon }) => (
+                    <SidebarMenuItem key={to}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={!!matchRoute({ to })}
                       >
-                        <Icon />
-                        {label}
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
+                        <Link
+                          to={to}
+                          params={{
+                            platformId: String(platform.id),
+                            programId: String(program.id),
+                          }}
+                        >
+                          <Icon />
+                          {label}
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
 
         <SidebarGroup className="mt-auto">
           <SidebarGroupLabel>Settings</SidebarGroupLabel>
