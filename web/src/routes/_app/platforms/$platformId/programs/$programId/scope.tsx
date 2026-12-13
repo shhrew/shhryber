@@ -121,7 +121,7 @@ function Scope() {
         <EmptyState
           icon={Crosshair}
           title="No scope yet"
-          description="Add an asset or import a platforms scope export."
+          description="Add an asset or import a platforms scope."
           action={actions}
         />
       ) : (
