@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
+
 import { NameForm } from '#/components/NameForm'
 import { useCreatePlatform, useCreateProgram } from '#/lib/queries/platforms'
 import { Card, CardContent } from '@/components/ui/card'

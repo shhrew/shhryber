@@ -1,5 +1,6 @@
 import { noop, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
+
 import { AuthShell } from '#/components/AuthShell'
 import { SetupForm } from '#/components/SetupForm'
 import { setupStatusQuery, useSetupAccount } from '#/lib/queries/auth'

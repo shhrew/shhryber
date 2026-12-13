@@ -1,4 +1,5 @@
 import { MoreHorizontal } from 'lucide-react'
+
 import { ASSET_TYPES } from '#/lib/schemas/scope'
 import type { ScopeItem } from '#/lib/scope'
 import { Badge } from '@/components/ui/badge'

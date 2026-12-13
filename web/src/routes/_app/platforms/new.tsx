@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+
 import { CreatePlatformCard } from '#/components/CreateCards'
 
 export const Route = createFileRoute('/_app/platforms/new')({

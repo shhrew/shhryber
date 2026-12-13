@@ -1,5 +1,6 @@
 import { FileSpreadsheet, Upload } from 'lucide-react'
 import { useState } from 'react'
+
 import { errorMessage } from '#/lib/errors'
 import { useImportScope } from '#/lib/queries/scope'
 import {
@@ -10,11 +11,7 @@ import {
 import type { ImportResult } from '#/lib/scope'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-} from '@/components/ui/field'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/native-select'
 import {
   Sheet,

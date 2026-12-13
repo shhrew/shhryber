@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { Bot, Plus, RefreshCw } from 'lucide-react'
 import { useRef, useState } from 'react'
+
 import { ModelSettingsSheet } from '#/components/ModelSettingsSheet'
 import { ModelsTable } from '#/components/ModelsTable'
 import { EmptyState, PageHeader } from '#/components/Page'

@@ -1,5 +1,6 @@
 import { Link, useMatchRoute, useNavigate } from '@tanstack/react-router'
 import { Bot, Crosshair, ListTodo, LogOut } from 'lucide-react'
+
 import { Brand } from '#/components/Brand'
 import { EntitySwitcher } from '#/components/EntitySwitcher'
 import type { User } from '#/lib/auth'

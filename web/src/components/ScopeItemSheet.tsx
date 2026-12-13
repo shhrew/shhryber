@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
+
 import { errorMessage } from '#/lib/errors'
 import { useCreateScopeItem, useUpdateScopeItem } from '#/lib/queries/scope'
 import { scopeItemFormSchema } from '#/lib/schemas/scope'

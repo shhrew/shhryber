@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
+
 import { CreatePlatformCard } from '#/components/CreateCards'
 import { platformsQuery } from '#/lib/queries/platforms'
 

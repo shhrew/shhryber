@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { Crosshair, Plus, Trash2, Upload } from 'lucide-react'
 import { useState } from 'react'
+
 import { ImportScopeSheet } from '#/components/ImportScopeSheet'
 import { EmptyState, PageHeader } from '#/components/Page'
 import { ScopeItemSheet } from '#/components/ScopeItemSheet'

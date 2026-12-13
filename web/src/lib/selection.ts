@@ -1,6 +1,7 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useParams } from '@tanstack/react-router'
 import { useState } from 'react'
+
 import { platformsQuery, programsQuery } from '#/lib/queries/platforms'
 
 const toId = (v?: string) => (v === undefined ? undefined : Number(v))

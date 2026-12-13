@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
+
 import { AppBreadcrumb } from '#/components/AppBreadcrumb'
 import { AppSidebar } from '#/components/AppSidebar'
 import { currentUserQuery } from '#/lib/queries/auth'

@@ -1,5 +1,6 @@
 import { Search, SlidersHorizontal } from 'lucide-react'
 import { useMemo, useState } from 'react'
+
 import { errorMessage } from '#/lib/errors'
 import type { LLMModel, LLMProvider } from '#/lib/llm'
 import { useSetDefaultModel } from '#/lib/queries/llm'

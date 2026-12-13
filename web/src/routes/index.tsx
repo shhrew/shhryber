@@ -6,6 +6,7 @@ import {
   useNavigate,
 } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
+
 import { AuthShell } from '#/components/AuthShell'
 import { LoginForm } from '#/components/LoginForm'
 import {
