@@ -10,32 +10,37 @@ import (
 	"github.com/labstack/echo/v5/middleware"
 
 	"github.com/shhrew/shhryber/api/internal/controllers"
-	"github.com/shhrew/shhryber/api/internal/database/db"
+	"github.com/shhrew/shhryber/api/internal/database"
+	"github.com/shhrew/shhryber/api/internal/llm"
 	"github.com/shhrew/shhryber/api/internal/secretbox"
+	"github.com/shhrew/shhryber/api/internal/services"
 )
 
 type Server struct {
+	authSvc     *services.AuthService
 	auth        *controllers.AuthController
 	controllers []controllers.Controller
 }
 
 func New(pool *pgxpool.Pool, box *secretbox.Box) *Server {
-	queries := db.New(pool)
-	auth := controllers.NewAuthController(queries)
+	store := database.NewStore(pool)
+	authSvc := services.NewAuthService(store)
+	auth := controllers.NewAuthController(authSvc)
 	return &Server{
-		auth: auth,
+		authSvc: authSvc,
+		auth:    auth,
 		controllers: []controllers.Controller{
 			controllers.NewHealthController(pool),
 			auth,
-			controllers.NewPlatformsController(queries),
-			controllers.NewScopeController(pool, queries),
-			controllers.NewLLMController(pool, queries, box),
+			controllers.NewPlatformsController(services.NewPlatformService(store)),
+			controllers.NewScopeController(services.NewScopeService(store)),
+			controllers.NewLLMController(services.NewLLMService(store, box, llm.NewClient())),
 		},
 	}
 }
 
 func (s *Server) InitSetup(ctx context.Context) error {
-	return s.auth.InitSetup(ctx)
+	return s.authSvc.InitSetup(ctx)
 }
 
 func (s *Server) Routes() *echo.Echo {

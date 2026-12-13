@@ -2,24 +2,21 @@ package controllers
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
-	"strconv"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	"github.com/labstack/echo/v5"
 
-	"github.com/shhrew/shhryber/api/internal/database/db"
+	"github.com/shhrew/shhryber/api/internal/services"
 )
 
 type PlatformsController struct {
-	queries *db.Queries
+	svc *services.PlatformService
 }
 
-func NewPlatformsController(queries *db.Queries) *PlatformsController {
-	return &PlatformsController{queries: queries}
+func NewPlatformsController(svc *services.PlatformService) *PlatformsController {
+	return &PlatformsController{svc: svc}
 }
 
 func (p *PlatformsController) Register(r Router) {
@@ -29,36 +26,10 @@ func (p *PlatformsController) Register(r Router) {
 	r.POST("/platforms/:id/programs", p.handleCreateProgram)
 }
 
-type platform struct {
-	ID        int64     `json:"id"`
-	Name      string    `json:"name"`
-	CreatedAt time.Time `json:"created_at"`
-}
-
-type program struct {
-	ID         int64     `json:"id"`
-	PlatformID int64     `json:"platform_id"`
-	Name       string    `json:"name"`
-	CreatedAt  time.Time `json:"created_at"`
-}
-
-func toPlatform(p db.Platform) platform {
-	return platform{ID: p.ID, Name: p.Name, CreatedAt: p.CreatedAt.Time.UTC()}
-}
-
-func toProgram(p db.Program) program {
-	return program{ID: p.ID, PlatformID: p.PlatformID, Name: p.Name, CreatedAt: p.CreatedAt.Time.UTC()}
-}
-
 func (p *PlatformsController) handleListPlatforms(c *echo.Context) error {
-	rows, err := p.queries.ListPlatforms(c.Request().Context())
+	out, err := p.svc.ListPlatforms(c.Request().Context())
 	if err != nil {
-		slog.Error("list platforms", "err", err)
-		return jsonError(c, http.StatusInternalServerError, "could not list platforms")
-	}
-	out := make([]platform, len(rows))
-	for i, row := range rows {
-		out[i] = toPlatform(row)
+		return writeError(c, err, "list platforms")
 	}
 	return c.JSON(http.StatusOK, out)
 }
@@ -68,32 +39,27 @@ func (p *PlatformsController) handleCreatePlatform(c *echo.Context) error {
 	if err != nil {
 		return jsonError(c, http.StatusBadRequest, err.Error())
 	}
-	row, err := p.queries.CreatePlatform(c.Request().Context(), name)
+	out, err := p.svc.CreatePlatform(c.Request().Context(), name)
 	if err != nil {
-		return writeError(c, err, "create platform", "a platform with that name already exists", "")
+		return writeError(c, err, "create platform")
 	}
-	return c.JSON(http.StatusCreated, toPlatform(row))
+	return c.JSON(http.StatusCreated, out)
 }
 
 func (p *PlatformsController) handleListPrograms(c *echo.Context) error {
-	platformID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	platformID, err := pathID(c)
 	if err != nil {
 		return jsonError(c, http.StatusBadRequest, "invalid platform id")
 	}
-	rows, err := p.queries.ListProgramsByPlatform(c.Request().Context(), platformID)
+	out, err := p.svc.ListPrograms(c.Request().Context(), platformID)
 	if err != nil {
-		slog.Error("list programs", "err", err)
-		return jsonError(c, http.StatusInternalServerError, "could not list programs")
-	}
-	out := make([]program, len(rows))
-	for i, row := range rows {
-		out[i] = toProgram(row)
+		return writeError(c, err, "list programs")
 	}
 	return c.JSON(http.StatusOK, out)
 }
 
 func (p *PlatformsController) handleCreateProgram(c *echo.Context) error {
-	platformID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	platformID, err := pathID(c)
 	if err != nil {
 		return jsonError(c, http.StatusBadRequest, "invalid platform id")
 	}
@@ -101,11 +67,11 @@ func (p *PlatformsController) handleCreateProgram(c *echo.Context) error {
 	if err != nil {
 		return jsonError(c, http.StatusBadRequest, err.Error())
 	}
-	row, err := p.queries.CreateProgram(c.Request().Context(), db.CreateProgramParams{PlatformID: platformID, Name: name})
+	out, err := p.svc.CreateProgram(c.Request().Context(), platformID, name)
 	if err != nil {
-		return writeError(c, err, "create program", "a program with that name already exists", "platform not found")
+		return writeError(c, err, "create program")
 	}
-	return c.JSON(http.StatusCreated, toProgram(row))
+	return c.JSON(http.StatusCreated, out)
 }
 
 var errInvalidName = errors.New("name must be between 1 and 100 characters")
