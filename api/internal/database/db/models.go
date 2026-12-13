@@ -64,6 +64,15 @@ type Session struct {
 	ExpiresAt pgtype.Timestamptz
 }
 
+type Task struct {
+	ID            int64
+	ProgramID     int64
+	Name          string
+	Objective     string
+	InitialAssets []string
+	CreatedAt     pgtype.Timestamptz
+}
+
 type User struct {
 	ID        int64
 	Username  string

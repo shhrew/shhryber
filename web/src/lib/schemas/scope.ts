@@ -48,6 +48,10 @@ export const deleteScopeItemsSchema = programIdSchema.extend({
   ids: z.array(z.number().int().positive()).min(1),
 })
 
+export const checkScopeSchema = programIdSchema.extend({
+  assets: z.array(z.string()).min(1).max(100),
+})
+
 export const importScopeSchema = programIdSchema.extend({
   format: z.enum(formats),
   content: z.string().min(1, 'The file is empty').max(MAX_IMPORT_BYTES),

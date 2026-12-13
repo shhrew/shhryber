@@ -27,6 +27,7 @@ func (s *ScopeController) Register(r Router) {
 	r.POST("/programs/:id/scope", s.handleCreate)
 	r.POST("/programs/:id/scope/import", s.handleImport, middleware.BodyLimit(maxImportBytes))
 	r.POST("/programs/:id/scope/delete", s.handleBulkDelete)
+	r.POST("/programs/:id/scope/check", s.handleCheck)
 	r.PATCH("/scope/:id", s.handleUpdate)
 	r.DELETE("/scope/:id", s.handleDelete)
 }
@@ -105,6 +106,24 @@ func (s *ScopeController) handleBulkDelete(c *echo.Context) error {
 		return writeError(c, err, "delete scope items")
 	}
 	return c.JSON(http.StatusOK, map[string]int64{"deleted": n})
+}
+
+func (s *ScopeController) handleCheck(c *echo.Context) error {
+	programID, err := pathID(c)
+	if err != nil {
+		return jsonError(c, http.StatusBadRequest, "invalid program id")
+	}
+	var req struct {
+		Assets []string `json:"assets"`
+	}
+	if err := c.Bind(&req); err != nil {
+		return jsonError(c, http.StatusBadRequest, "invalid request body")
+	}
+	out, err := s.svc.Check(c.Request().Context(), programID, req.Assets)
+	if err != nil {
+		return writeError(c, err, "check scope")
+	}
+	return c.JSON(http.StatusOK, out)
 }
 
 func (s *ScopeController) handleImport(c *echo.Context) error {

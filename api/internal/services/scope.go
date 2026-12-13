@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -24,6 +25,13 @@ type ScopeItem struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+type AssetCheck struct {
+	Asset     string       `json:"asset"`
+	AssetType string       `json:"asset_type"`
+	Status    scope.Status `json:"status"`
+	MatchedBy *ScopeItem   `json:"matched_by"`
+}
+
 type ImportResult struct {
 	Created int `json:"created"`
 	Updated int `json:"updated"`
@@ -39,6 +47,10 @@ func toScopeItem(s db.ScopeItem) ScopeItem {
 		Notes:     ptr(s.Notes.String, s.Notes.Valid),
 		CreatedAt: s.CreatedAt.Time.UTC(),
 	}
+}
+
+func toItem(s db.ScopeItem) scope.Item {
+	return scope.Item{Asset: s.Asset, Type: s.AssetType, InScope: s.InScope, Notes: s.Notes.String}
 }
 
 func notes(item scope.Item) pgtype.Text {
@@ -59,6 +71,33 @@ func (s *ScopeService) List(ctx context.Context, programID int64) ([]ScopeItem, 
 		return nil, err
 	}
 	return mapSlice(rows, toScopeItem), nil
+}
+
+const maxCheckAssets = 100
+
+func (s *ScopeService) Check(ctx context.Context, programID int64, assets []string) ([]AssetCheck, error) {
+	if len(assets) > maxCheckAssets {
+		return nil, newPublicError(ErrorTypeInvalid, fmt.Sprintf("at most %d assets can be checked at once", maxCheckAssets))
+	}
+	rows, err := s.repo.ListScopeItems(ctx, programID)
+	if err != nil {
+		return nil, err
+	}
+	items := mapSlice(rows, toItem)
+	out := make([]AssetCheck, len(assets))
+	for i, asset := range assets {
+		target, err := scope.NewItem(asset, true, "")
+		if err != nil {
+			return nil, newPublicError(ErrorTypeInvalid, err.Error())
+		}
+		status, match := scope.Check(items, target.Asset)
+		out[i] = AssetCheck{Asset: target.Asset, AssetType: target.Type, Status: status}
+		if match >= 0 {
+			item := toScopeItem(rows[match])
+			out[i].MatchedBy = &item
+		}
+	}
+	return out, nil
 }
 
 func (s *ScopeService) Create(ctx context.Context, programID int64, item scope.Item) (ScopeItem, error) {

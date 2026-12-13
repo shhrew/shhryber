@@ -26,6 +26,7 @@ func New(pool *pgxpool.Pool, box *secretbox.Box) *Server {
 	store := database.NewStore(pool)
 	authSvc := services.NewAuthService(store)
 	auth := controllers.NewAuthController(authSvc)
+	scopeSvc := services.NewScopeService(store)
 	return &Server{
 		authSvc: authSvc,
 		auth:    auth,
@@ -33,7 +34,8 @@ func New(pool *pgxpool.Pool, box *secretbox.Box) *Server {
 			controllers.NewHealthController(pool),
 			auth,
 			controllers.NewPlatformsController(services.NewPlatformService(store)),
-			controllers.NewScopeController(services.NewScopeService(store)),
+			controllers.NewScopeController(scopeSvc),
+			controllers.NewTasksController(services.NewTaskService(store, scopeSvc)),
 			controllers.NewLLMController(services.NewLLMService(store, box, llm.NewClient())),
 		},
 	}

@@ -16,6 +16,7 @@ type Querier interface {
 	CreateProgram(ctx context.Context, arg CreateProgramParams) (Program, error)
 	CreateScopeItem(ctx context.Context, arg CreateScopeItemParams) (ScopeItem, error)
 	CreateSession(ctx context.Context, arg CreateSessionParams) error
+	CreateTask(ctx context.Context, arg CreateTaskParams) (Task, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	DeleteExpiredSessions(ctx context.Context) error
 	DeleteLLMProvider(ctx context.Context, id int64) (int64, error)
@@ -32,6 +33,7 @@ type Querier interface {
 	ListPlatforms(ctx context.Context) ([]Platform, error)
 	ListProgramsByPlatform(ctx context.Context, platformID int64) ([]Program, error)
 	ListScopeItems(ctx context.Context, programID int64) ([]ScopeItem, error)
+	ListTasks(ctx context.Context, programID int64) ([]Task, error)
 	MarkMissingLLMModelsUnavailable(ctx context.Context, arg MarkMissingLLMModelsUnavailableParams) error
 	SetDefaultLLMModel(ctx context.Context, id int64) (int64, error)
 	SetLLMProviderError(ctx context.Context, arg SetLLMProviderErrorParams) (LlmProvider, error)

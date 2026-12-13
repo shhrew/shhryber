@@ -4,6 +4,7 @@ import { api } from '#/lib/api.server'
 import { idSchema } from '#/lib/schemas/llm'
 import {
   type AssetType,
+  checkScopeSchema,
   createScopeItemSchema,
   deleteScopeItemsSchema,
   importScopeSchema,
@@ -22,6 +23,15 @@ export type ScopeItem = {
 }
 
 export type ImportResult = { created: number; updated: number }
+
+export type ScopeStatus = 'in_scope' | 'out_of_scope' | 'unlisted'
+
+export type AssetCheck = {
+  asset: string
+  asset_type: AssetType
+  status: ScopeStatus
+  matched_by: ScopeItem | null
+}
 
 export const listScope = createServerFn({ method: 'GET' })
   .validator(programIdSchema)
@@ -59,6 +69,15 @@ export const deleteScopeItems = createServerFn({ method: 'POST' })
     api<{ deleted: number }>(`/api/programs/${programId}/scope/delete`, {
       method: 'POST',
       body: JSON.stringify({ ids }),
+    }),
+  )
+
+export const checkScope = createServerFn({ method: 'POST' })
+  .validator(checkScopeSchema)
+  .handler(({ data: { programId, assets } }) =>
+    api<AssetCheck[]>(`/api/programs/${programId}/scope/check`, {
+      method: 'POST',
+      body: JSON.stringify({ assets }),
     }),
   )
 
