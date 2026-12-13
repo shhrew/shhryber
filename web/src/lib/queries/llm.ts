@@ -3,6 +3,7 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
+import { errorMessage } from '#/lib/errors'
 import {
   createProvider,
   deleteProvider,
@@ -29,7 +30,7 @@ function useLLMMutation<TInput, TResult>(
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onSuccess: () =>
+    onSettled: () =>
       queryClient.invalidateQueries({ queryKey: llmProvidersQuery.queryKey }),
   })
 }
@@ -45,6 +46,20 @@ export const useDeleteProvider = () =>
 
 export const useRefreshProvider = () =>
   useLLMMutation((id: number) => refreshProvider({ data: { id } }))
+
+export const useRefreshAllProviders = () =>
+  useLLMMutation(async (providers: { id: number; name: string }[]) => {
+    const results = await Promise.allSettled(
+      providers.map((p) => refreshProvider({ data: { id: p.id } })),
+    )
+    const failed = providers.flatMap((p, i) => {
+      const r = results[i]
+      return r.status === 'rejected'
+        ? [`${p.name}: ${errorMessage(r.reason)}`]
+        : []
+    })
+    if (failed.length > 0) throw new Error(failed.join('\n'))
+  })
 
 export const useUpdateModel = () =>
   useLLMMutation((data: ModelSettings & { id: number }) =>

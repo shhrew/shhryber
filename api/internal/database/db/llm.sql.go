@@ -23,7 +23,7 @@ func (q *Queries) ClearDefaultLLMModel(ctx context.Context) error {
 const createLLMProvider = `-- name: CreateLLMProvider :one
 INSERT INTO llm_providers (name, kind, base_url, api_key)
 VALUES ($1, $2, $3, $4)
-RETURNING id, name, kind, base_url, api_key, created_at
+RETURNING id, name, kind, base_url, api_key, created_at, last_error
 `
 
 type CreateLLMProviderParams struct {
@@ -48,6 +48,7 @@ func (q *Queries) CreateLLMProvider(ctx context.Context, arg CreateLLMProviderPa
 		&i.BaseUrl,
 		&i.ApiKey,
 		&i.CreatedAt,
+		&i.LastError,
 	)
 	return i, err
 }
@@ -100,7 +101,7 @@ func (q *Queries) GetLLMModel(ctx context.Context, id int64) (GetLLMModelRow, er
 }
 
 const getLLMProvider = `-- name: GetLLMProvider :one
-SELECT id, name, kind, base_url, api_key, created_at FROM llm_providers WHERE id = $1
+SELECT id, name, kind, base_url, api_key, created_at, last_error FROM llm_providers WHERE id = $1
 `
 
 func (q *Queries) GetLLMProvider(ctx context.Context, id int64) (LlmProvider, error) {
@@ -113,6 +114,7 @@ func (q *Queries) GetLLMProvider(ctx context.Context, id int64) (LlmProvider, er
 		&i.BaseUrl,
 		&i.ApiKey,
 		&i.CreatedAt,
+		&i.LastError,
 	)
 	return i, err
 }
@@ -196,7 +198,7 @@ func (q *Queries) ListLLMModelsByProvider(ctx context.Context, providerID int64)
 }
 
 const listLLMProviders = `-- name: ListLLMProviders :many
-SELECT id, name, kind, base_url, api_key, created_at FROM llm_providers ORDER BY name
+SELECT id, name, kind, base_url, api_key, created_at, last_error FROM llm_providers ORDER BY name
 `
 
 func (q *Queries) ListLLMProviders(ctx context.Context) ([]LlmProvider, error) {
@@ -215,6 +217,7 @@ func (q *Queries) ListLLMProviders(ctx context.Context) ([]LlmProvider, error) {
 			&i.BaseUrl,
 			&i.ApiKey,
 			&i.CreatedAt,
+			&i.LastError,
 		); err != nil {
 			return nil, err
 		}
@@ -251,6 +254,31 @@ func (q *Queries) SetDefaultLLMModel(ctx context.Context, id int64) (int64, erro
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const setLLMProviderError = `-- name: SetLLMProviderError :one
+UPDATE llm_providers SET last_error = $2 WHERE id = $1
+RETURNING id, name, kind, base_url, api_key, created_at, last_error
+`
+
+type SetLLMProviderErrorParams struct {
+	ID        int64
+	LastError pgtype.Text
+}
+
+func (q *Queries) SetLLMProviderError(ctx context.Context, arg SetLLMProviderErrorParams) (LlmProvider, error) {
+	row := q.db.QueryRow(ctx, setLLMProviderError, arg.ID, arg.LastError)
+	var i LlmProvider
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Kind,
+		&i.BaseUrl,
+		&i.ApiKey,
+		&i.CreatedAt,
+		&i.LastError,
+	)
+	return i, err
 }
 
 const updateLLMModelSettings = `-- name: UpdateLLMModelSettings :one
@@ -297,9 +325,9 @@ func (q *Queries) UpdateLLMModelSettings(ctx context.Context, arg UpdateLLMModel
 }
 
 const updateLLMProvider = `-- name: UpdateLLMProvider :one
-UPDATE llm_providers SET name = $2, kind = $3, base_url = $4, api_key = $5
+UPDATE llm_providers SET name = $2, kind = $3, base_url = $4, api_key = $5, last_error = NULL
 WHERE id = $1
-RETURNING id, name, kind, base_url, api_key, created_at
+RETURNING id, name, kind, base_url, api_key, created_at, last_error
 `
 
 type UpdateLLMProviderParams struct {
@@ -326,6 +354,7 @@ func (q *Queries) UpdateLLMProvider(ctx context.Context, arg UpdateLLMProviderPa
 		&i.BaseUrl,
 		&i.ApiKey,
 		&i.CreatedAt,
+		&i.LastError,
 	)
 	return i, err
 }

@@ -32,6 +32,7 @@ export type LLMProvider = {
   kind: ProviderKind
   base_url: string
   has_api_key: boolean
+  last_error: string | null
   created_at: string
   models: LLMModel[]
 }

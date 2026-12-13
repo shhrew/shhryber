@@ -5,6 +5,7 @@ import type { LLMProvider } from '#/lib/llm'
 import { useDeleteProvider, useRefreshProvider } from '#/lib/queries/llm'
 import { PROVIDER_KINDS } from '#/lib/schemas/llm'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -52,6 +53,7 @@ export function ProvidersTable({
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead>API type</TableHead>
               <TableHead>Base URL</TableHead>
               <TableHead>API key</TableHead>
@@ -68,6 +70,15 @@ export function ProvidersTable({
               return (
                 <TableRow key={p.id}>
                   <TableCell className="font-medium">{p.name}</TableCell>
+                  <TableCell>
+                    {p.last_error === null ? (
+                      <Badge>Online</Badge>
+                    ) : (
+                      <Badge variant="destructive" title={p.last_error}>
+                        Offline
+                      </Badge>
+                    )}
+                  </TableCell>
                   <TableCell>{PROVIDER_KINDS[p.kind].label}</TableCell>
                   <TableCell
                     className="max-w-64 truncate font-mono text-muted-foreground text-xs"

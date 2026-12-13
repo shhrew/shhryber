@@ -32,6 +32,7 @@ type LlmProvider struct {
 	BaseUrl   string
 	ApiKey    []byte
 	CreatedAt pgtype.Timestamptz
+	LastError pgtype.Text
 }
 
 type Platform struct {

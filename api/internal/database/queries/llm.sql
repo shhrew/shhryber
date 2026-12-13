@@ -10,8 +10,12 @@ VALUES ($1, $2, $3, $4)
 RETURNING *;
 
 -- name: UpdateLLMProvider :one
-UPDATE llm_providers SET name = $2, kind = $3, base_url = $4, api_key = $5
+UPDATE llm_providers SET name = $2, kind = $3, base_url = $4, api_key = $5, last_error = NULL
 WHERE id = $1
+RETURNING *;
+
+-- name: SetLLMProviderError :one
+UPDATE llm_providers SET last_error = $2 WHERE id = $1
 RETURNING *;
 
 -- name: DeleteLLMProvider :execrows

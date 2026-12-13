@@ -1,14 +1,17 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { Bot, Plus } from 'lucide-react'
+import { Bot, Plus, RefreshCw } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { ModelSettingsSheet } from '#/components/ModelSettingsSheet'
 import { ModelsTable } from '#/components/ModelsTable'
 import { EmptyState, PageHeader } from '#/components/Page'
 import { ProviderSheet } from '#/components/ProviderSheet'
 import { ProvidersTable } from '#/components/ProvidersTable'
-import { llmProvidersQuery } from '#/lib/queries/llm'
+import { errorMessage } from '#/lib/errors'
+import { llmProvidersQuery, useRefreshAllProviders } from '#/lib/queries/llm'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/_app/settings/llm')({
   staticData: { title: 'LLM Setup', section: 'Settings' },
@@ -25,6 +28,7 @@ function LLMSetup() {
   const [modelSheet, setModelSheet] = useState<SheetState>(closed)
   const [providerFilter, setProviderFilter] = useState<number>()
   const modelsRef = useRef<HTMLElement>(null)
+  const refreshAll = useRefreshAllProviders()
 
   const editing = providers.find((p) => p.id === providerSheet.id)
   const modelProvider = providers.find((p) =>
@@ -47,8 +51,32 @@ function LLMSetup() {
       <PageHeader
         title="LLM Setup"
         description="Configure the model providers that power your tasks."
-        action={providers.length > 0 && addButton}
+        action={
+          providers.length > 0 && (
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                disabled={refreshAll.isPending}
+                onClick={() => refreshAll.mutate(providers)}
+              >
+                <RefreshCw
+                  data-icon="inline-start"
+                  className={cn(refreshAll.isPending && 'animate-spin')}
+                />
+                Refresh models
+              </Button>
+              {addButton}
+            </div>
+          )
+        }
       />
+      {refreshAll.error && (
+        <Alert variant="destructive" className="mt-6">
+          <AlertDescription className="whitespace-pre-line">
+            {errorMessage(refreshAll.error)}
+          </AlertDescription>
+        </Alert>
+      )}
       {providers.length === 0 ? (
         <EmptyState
           icon={Bot}

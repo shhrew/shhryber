@@ -46,6 +46,7 @@ type llmProvider struct {
 	Kind      string     `json:"kind"`
 	BaseURL   string     `json:"base_url"`
 	HasAPIKey bool       `json:"has_api_key"`
+	LastError *string    `json:"last_error"` // nil = online
 	CreatedAt time.Time  `json:"created_at"`
 	Models    []llmModel `json:"models"`
 }
@@ -85,6 +86,7 @@ func toLLMProvider(p db.LlmProvider, models []db.LlmModel) llmProvider {
 		Kind:      p.Kind,
 		BaseURL:   p.BaseUrl,
 		HasAPIKey: p.ApiKey != nil,
+		LastError: ptr(p.LastError.String, p.LastError.Valid),
 		CreatedAt: p.CreatedAt.Time.UTC(),
 		Models:    []llmModel{},
 	}
@@ -236,10 +238,15 @@ func (l *LLMController) handleRefreshProvider(c *echo.Context) error {
 	ctx := c.Request().Context()
 	models, err := l.client.ListModels(ctx, llm.Provider{Kind: p.Kind, BaseURL: p.BaseUrl, APIKey: apiKey})
 	if err != nil {
+		l.setProviderError(ctx, p.ID, err.Error())
 		return jsonError(c, http.StatusBadGateway, "could not fetch models: "+err.Error())
 	}
 	err = pgx.BeginFunc(ctx, l.pool, func(tx pgx.Tx) error {
-		return syncModels(ctx, l.queries.WithTx(tx), p.ID, models)
+		q := l.queries.WithTx(tx)
+		if p, err = q.SetLLMProviderError(ctx, db.SetLLMProviderErrorParams{ID: p.ID}); err != nil {
+			return err
+		}
+		return syncModels(ctx, q, p.ID, models)
 	})
 	if err != nil {
 		slog.Error("refresh llm models", "err", err)
@@ -340,6 +347,14 @@ func (l *LLMController) respondProvider(c *echo.Context, status int, p db.LlmPro
 		return jsonError(c, http.StatusInternalServerError, "could not list models")
 	}
 	return c.JSON(status, toLLMProvider(p, models))
+}
+
+func (l *LLMController) setProviderError(ctx context.Context, id int64, msg string) {
+	if _, err := l.queries.SetLLMProviderError(ctx, db.SetLLMProviderErrorParams{
+		ID: id, LastError: pgtype.Text{String: msg, Valid: true},
+	}); err != nil {
+		slog.Error("mark llm provider offline", "provider", id, "err", err)
+	}
 }
 
 func (l *LLMController) openKey(p db.LlmProvider) (string, error) {
