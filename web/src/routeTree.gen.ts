@@ -17,6 +17,7 @@ import { Route as AppPlatformsNewRouteImport } from './routes/_app/platforms/new
 import { Route as AppSettingsLlmRouteImport } from './routes/_app/settings/llm'
 import { Route as AppPlatformsPlatformIdIndexRouteImport } from './routes/_app/platforms/$platformId/index'
 import { Route as AppPlatformsPlatformIdProgramsNewRouteImport } from './routes/_app/platforms/$platformId/programs/new'
+import { Route as AppPlatformsPlatformIdProgramsProgramIdScopeRouteImport } from './routes/_app/platforms/$platformId/programs/$programId/scope'
 import { Route as AppPlatformsPlatformIdProgramsProgramIdTasksRouteImport } from './routes/_app/platforms/$platformId/programs/$programId/tasks'
 
 const IndexRoute = IndexRouteImport.update({
@@ -60,6 +61,12 @@ const AppPlatformsPlatformIdProgramsNewRoute =
     path: '/platforms/$platformId/programs/new',
     getParentRoute: () => AppRoute,
   } as any)
+const AppPlatformsPlatformIdProgramsProgramIdScopeRoute =
+  AppPlatformsPlatformIdProgramsProgramIdScopeRouteImport.update({
+    id: '/platforms/$platformId/programs/$programId/scope',
+    path: '/platforms/$platformId/programs/$programId/scope',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppPlatformsPlatformIdProgramsProgramIdTasksRoute =
   AppPlatformsPlatformIdProgramsProgramIdTasksRouteImport.update({
     id: '/platforms/$platformId/programs/$programId/tasks',
@@ -75,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/settings/llm': typeof AppSettingsLlmRoute
   '/platforms/$platformId/': typeof AppPlatformsPlatformIdIndexRoute
   '/platforms/$platformId/programs/new': typeof AppPlatformsPlatformIdProgramsNewRoute
+  '/platforms/$platformId/programs/$programId/scope': typeof AppPlatformsPlatformIdProgramsProgramIdScopeRoute
   '/platforms/$platformId/programs/$programId/tasks': typeof AppPlatformsPlatformIdProgramsProgramIdTasksRoute
 }
 export interface FileRoutesByTo {
@@ -85,6 +93,7 @@ export interface FileRoutesByTo {
   '/settings/llm': typeof AppSettingsLlmRoute
   '/platforms/$platformId': typeof AppPlatformsPlatformIdIndexRoute
   '/platforms/$platformId/programs/new': typeof AppPlatformsPlatformIdProgramsNewRoute
+  '/platforms/$platformId/programs/$programId/scope': typeof AppPlatformsPlatformIdProgramsProgramIdScopeRoute
   '/platforms/$platformId/programs/$programId/tasks': typeof AppPlatformsPlatformIdProgramsProgramIdTasksRoute
 }
 export interface FileRoutesById {
@@ -97,6 +106,7 @@ export interface FileRoutesById {
   '/_app/settings/llm': typeof AppSettingsLlmRoute
   '/_app/platforms/$platformId/': typeof AppPlatformsPlatformIdIndexRoute
   '/_app/platforms/$platformId/programs/new': typeof AppPlatformsPlatformIdProgramsNewRoute
+  '/_app/platforms/$platformId/programs/$programId/scope': typeof AppPlatformsPlatformIdProgramsProgramIdScopeRoute
   '/_app/platforms/$platformId/programs/$programId/tasks': typeof AppPlatformsPlatformIdProgramsProgramIdTasksRoute
 }
 export interface FileRouteTypes {
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/settings/llm'
     | '/platforms/$platformId/'
     | '/platforms/$platformId/programs/new'
+    | '/platforms/$platformId/programs/$programId/scope'
     | '/platforms/$platformId/programs/$programId/tasks'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/settings/llm'
     | '/platforms/$platformId'
     | '/platforms/$platformId/programs/new'
+    | '/platforms/$platformId/programs/$programId/scope'
     | '/platforms/$platformId/programs/$programId/tasks'
   id:
     | '__root__'
@@ -130,6 +142,7 @@ export interface FileRouteTypes {
     | '/_app/settings/llm'
     | '/_app/platforms/$platformId/'
     | '/_app/platforms/$platformId/programs/new'
+    | '/_app/platforms/$platformId/programs/$programId/scope'
     | '/_app/platforms/$platformId/programs/$programId/tasks'
   fileRoutesById: FileRoutesById
 }
@@ -197,6 +210,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPlatformsPlatformIdProgramsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/platforms/$platformId/programs/$programId/scope': {
+      id: '/_app/platforms/$platformId/programs/$programId/scope'
+      path: '/platforms/$platformId/programs/$programId/scope'
+      fullPath: '/platforms/$platformId/programs/$programId/scope'
+      preLoaderRoute: typeof AppPlatformsPlatformIdProgramsProgramIdScopeRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/platforms/$platformId/programs/$programId/tasks': {
       id: '/_app/platforms/$platformId/programs/$programId/tasks'
       path: '/platforms/$platformId/programs/$programId/tasks'
@@ -213,6 +233,7 @@ interface AppRouteChildren {
   AppSettingsLlmRoute: typeof AppSettingsLlmRoute
   AppPlatformsPlatformIdIndexRoute: typeof AppPlatformsPlatformIdIndexRoute
   AppPlatformsPlatformIdProgramsNewRoute: typeof AppPlatformsPlatformIdProgramsNewRoute
+  AppPlatformsPlatformIdProgramsProgramIdScopeRoute: typeof AppPlatformsPlatformIdProgramsProgramIdScopeRoute
   AppPlatformsPlatformIdProgramsProgramIdTasksRoute: typeof AppPlatformsPlatformIdProgramsProgramIdTasksRoute
 }
 
@@ -223,6 +244,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppPlatformsPlatformIdIndexRoute: AppPlatformsPlatformIdIndexRoute,
   AppPlatformsPlatformIdProgramsNewRoute:
     AppPlatformsPlatformIdProgramsNewRoute,
+  AppPlatformsPlatformIdProgramsProgramIdScopeRoute:
+    AppPlatformsPlatformIdProgramsProgramIdScopeRoute,
   AppPlatformsPlatformIdProgramsProgramIdTasksRoute:
     AppPlatformsPlatformIdProgramsProgramIdTasksRoute,
 }

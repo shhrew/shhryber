@@ -28,6 +28,7 @@ func New(pool *pgxpool.Pool, box *secretbox.Box) *Server {
 			controllers.NewHealthController(pool),
 			auth,
 			controllers.NewPlatformsController(queries),
+			controllers.NewScopeController(pool, queries),
 			controllers.NewLLMController(pool, queries, box),
 		},
 	}

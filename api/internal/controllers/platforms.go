@@ -9,7 +9,6 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/labstack/echo/v5"
 
 	"github.com/shhrew/shhryber/api/internal/database/db"
@@ -71,7 +70,7 @@ func (p *PlatformsController) handleCreatePlatform(c *echo.Context) error {
 	}
 	row, err := p.queries.CreatePlatform(c.Request().Context(), name)
 	if err != nil {
-		return createError(c, "platform", err)
+		return writeError(c, err, "create platform", "a platform with that name already exists", "")
 	}
 	return c.JSON(http.StatusCreated, toPlatform(row))
 }
@@ -104,7 +103,7 @@ func (p *PlatformsController) handleCreateProgram(c *echo.Context) error {
 	}
 	row, err := p.queries.CreateProgram(c.Request().Context(), db.CreateProgramParams{PlatformID: platformID, Name: name})
 	if err != nil {
-		return createError(c, "program", err)
+		return writeError(c, err, "create program", "a program with that name already exists", "platform not found")
 	}
 	return c.JSON(http.StatusCreated, toProgram(row))
 }
@@ -127,23 +126,4 @@ func cleanName(name string) (string, error) {
 		return "", errInvalidName
 	}
 	return name, nil
-}
-
-func isUniqueViolation(err error) bool {
-	var pgErr *pgconn.PgError
-	return errors.As(err, &pgErr) && pgErr.Code == "23505"
-}
-
-func createError(c *echo.Context, entity string, err error) error {
-	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) {
-		switch pgErr.Code {
-		case "23505":
-			return jsonError(c, http.StatusConflict, "a "+entity+" with that name already exists")
-		case "23503":
-			return jsonError(c, http.StatusNotFound, "platform not found")
-		}
-	}
-	slog.Error("create "+entity, "err", err)
-	return jsonError(c, http.StatusInternalServerError, "could not create "+entity)
 }

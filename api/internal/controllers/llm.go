@@ -164,7 +164,7 @@ func (l *LLMController) handleCreateProvider(c *echo.Context) error {
 		return syncModels(ctx, q, created.ID, models)
 	})
 	if err != nil {
-		return providerWriteError(c, "create", err)
+		return writeError(c, err, "create provider", errProviderExists, "")
 	}
 	return l.respondProvider(c, http.StatusCreated, created)
 }
@@ -205,7 +205,7 @@ func (l *LLMController) handleUpdateProvider(c *echo.Context) error {
 		return syncModels(ctx, q, updated.ID, models)
 	})
 	if err != nil {
-		return providerWriteError(c, "update", err)
+		return writeError(c, err, "update provider", errProviderExists, "")
 	}
 	return l.respondProvider(c, http.StatusOK, updated)
 }
@@ -446,13 +446,7 @@ func validateLimit(label string, v *int32, reported pgtype.Int4) error {
 	return nil
 }
 
-func providerWriteError(c *echo.Context, action string, err error) error {
-	if isUniqueViolation(err) {
-		return jsonError(c, http.StatusConflict, "a provider with that name already exists")
-	}
-	slog.Error(action+" llm provider", "err", err)
-	return jsonError(c, http.StatusInternalServerError, "could not "+action+" provider")
-}
+const errProviderExists = "a provider with that name already exists"
 
 func ptr[T any](v T, ok bool) *T {
 	if !ok {

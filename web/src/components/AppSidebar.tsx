@@ -1,5 +1,5 @@
 import { Link, useMatchRoute, useNavigate } from '@tanstack/react-router'
-import { Bot, ListTodo, LogOut } from 'lucide-react'
+import { Bot, Crosshair, ListTodo, LogOut } from 'lucide-react'
 import { Brand } from '#/components/Brand'
 import { EntitySwitcher } from '#/components/EntitySwitcher'
 import type { User } from '#/lib/auth'
@@ -18,6 +18,19 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
+
+const programNav = [
+  {
+    to: '/platforms/$platformId/programs/$programId/tasks',
+    label: 'Tasks',
+    icon: ListTodo,
+  },
+  {
+    to: '/platforms/$platformId/programs/$programId/scope',
+    label: 'Scope',
+    icon: Crosshair,
+  },
+] as const
 
 export function AppSidebar({
   user,
@@ -85,27 +98,22 @@ export function AppSidebar({
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={
-                      !!matchRoute({
-                        to: '/platforms/$platformId/programs/$programId/tasks',
-                      })
-                    }
-                  >
-                    <Link
-                      to="/platforms/$platformId/programs/$programId/tasks"
-                      params={{
-                        platformId: String(platform.id),
-                        programId: String(program.id),
-                      }}
-                    >
-                      <ListTodo />
-                      Tasks
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                {programNav.map(({ to, label, icon: Icon }) => (
+                  <SidebarMenuItem key={to}>
+                    <SidebarMenuButton asChild isActive={!!matchRoute({ to })}>
+                      <Link
+                        to={to}
+                        params={{
+                          platformId: String(platform.id),
+                          programId: String(program.id),
+                        }}
+                      >
+                        <Icon />
+                        {label}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>

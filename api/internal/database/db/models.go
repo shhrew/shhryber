@@ -48,6 +48,16 @@ type Program struct {
 	CreatedAt  pgtype.Timestamptz
 }
 
+type ScopeItem struct {
+	ID        int64
+	ProgramID int64
+	Asset     string
+	AssetType string
+	InScope   bool
+	Notes     pgtype.Text
+	CreatedAt pgtype.Timestamptz
+}
+
 type Session struct {
 	TokenHash []byte
 	UserID    int64
